@@ -1,0 +1,48 @@
+body {
+    background-color: #14110f;
+}
+
+.navbar {
+    background-color: #1d1916;
+    border-bottom: 2px solid #e0a458;
+}
+
+.navbar-brand i,
+.nav-link:hover,
+.nav-link.active {
+    color: #e0a458 !important;
+}
+
+.btn-accent {
+    background-color: #e0a458;
+    color: #14110f;
+    border: 0;
+}
+
+.btn-accent:hover {
+    background-color: #f0bd7e;
+    color: #14110f;
+}
+
+.movie-card {
+    background-color: #1d1916;
+    border: 1px solid #2e2823;
+    transition: border-color 0.2s;
+}
+
+.movie-card:hover {
+    border-color: #e0a458;
+}
+
+.movie-card img {
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    width: 100%;
+}
+
+.movie-card .card-text {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
