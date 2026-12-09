@@ -13,13 +13,6 @@
 
         <div class="collapse navbar-collapse" id="mainNav">
             <ul class="navbar-nav ms-auto align-items-lg-center">
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('home') ? 'active' : '' }}"
-                       href="{{ route('home') }}">
-                        <i class="bi bi-search"></i> Browse
-                    </a>
-                </li>
-
                 @auth
                     <li class="nav-item">
                         <a class="nav-link" href="#"><i class="bi bi-heart"></i> Liked</a>
