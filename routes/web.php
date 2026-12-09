@@ -1,8 +1,14 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Livewire\Actions\Logout;
 
-Route::view('/', 'welcome');
+Route::view('/', 'welcome')->name('home');
+
+Route::post('/logout', function (Logout $logout) {
+    $logout();
+    return redirect('/');
+})->middleware('auth')->name('logout');
 
 Route::view('profile', 'profile')
     ->middleware(['auth'])
