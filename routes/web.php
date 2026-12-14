@@ -10,6 +10,8 @@ Route::post('/logout', function (Logout $logout) {
     return redirect('/');
 })->middleware('auth')->name('logout');
 
+Route::view('/detailMovie/{id}', 'detail-movie')->name('detailMovie');
+
 Route::view('profile', 'profile')
     ->middleware(['auth'])
     ->name('profile');

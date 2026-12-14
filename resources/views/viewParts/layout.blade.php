@@ -13,9 +13,8 @@
 @include('viewParts/navbar')
 
 @yield('content')
-
+@stack('scripts')
 @include('viewParts/footer')
 
-@stack('scripts')
 </body>
 </html>

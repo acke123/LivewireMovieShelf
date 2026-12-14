@@ -5,5 +5,5 @@
 @endsection
 
 @section('content')
-    <livewire:movie-search />
+    @livewire('movie-search')
 @endsection

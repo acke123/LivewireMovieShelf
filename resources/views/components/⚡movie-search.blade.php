@@ -51,11 +51,16 @@ new class extends Component
                         <img src="https://image.tmdb.org/t/p/w342{{ $movie['poster_path'] }}" alt="{{ $movie['title'] }}">
                     @endif
                     <div class="card-body">
-                        <h6 class="card-title">{{ $movie['title'] }}</h6>
+                        <h6 class="card-title">
+                            <a href="{{ route('detailMovie', ['id' => $movie['id']]) }}"
+                               class="text-decoration-none text-light stretched-link">
+                                {{ $movie['title'] }}
+                            </a>
+                        </h6>
                         <p class="card-text text-secondary small">{{ $movie['overview'] ?: 'No description.' }}</p>
                         <span class="text-warning">
-                            <i class="bi bi-star-fill"></i> {{ number_format($movie['vote_average'], 1) }}
-                        </span>
+                    <i class="bi bi-star-fill"></i> {{ number_format($movie['vote_average'], 1) }}
+                </span>
                     </div>
                 </div>
             </div>
