@@ -1,17 +1,49 @@
 <?php
 
+use App\Models\WatchLater;
 use App\Services\TmdbMovieService;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
+use Illuminate\Support\Facades\Auth;
 
 new class extends Component {
     public int $id;
     public array $movie = [];
+    public bool $isWatchLater = false;
 
     public function mount(int $id, TmdbMovieService $tmdb)
     {
         $this->id = $id;
         $this->movie = $tmdb->getMovieById($id);
+        $this->isWatchLater = Auth::check() && WatchLater::where('user_id', Auth::id())
+                ->where('movie_id', $id)
+                ->exists();
+    }
+
+    public function addToWatchLater()
+    {
+        if (!Auth::check()) {
+            return redirect('login');
+        }
+
+        WatchLater::firstOrCreate([
+            'user_id' => Auth::id(),
+            'movie_id' => $this->id
+        ]);
+        $this->isWatchLater = true;
+    }
+
+    public function removeFromWatchLater()
+    {
+        if (! Auth::check()) {
+            return redirect()->route('login');
+        }
+
+        WatchLater::where('user_id', Auth::id())
+            ->where('movie_id', $this->id)
+            ->delete();
+
+        $this->isWatchLater = false;
     }
 };
 ?>
@@ -38,7 +70,9 @@ new class extends Component {
 
                             <p class="text-secondary small">
                                 {{ substr($movie['release_date'] ?? '', 0, 4) }}
-                                @if(!empty($movie['runtime'])) · {{ $movie['runtime'] }} min @endif
+                                @if(!empty($movie['runtime']))
+                                    · {{ $movie['runtime'] }} min
+                                @endif
                             </p>
 
                             <div class="mb-3">
@@ -56,10 +90,16 @@ new class extends Component {
 
                             <p style="white-space: pre-line;">{{ $movie['overview'] ?: 'No description.' }}</p>
 
-{{--                            {{todo like watch later}}--}}
                             <div class="d-flex gap-2 mt-4">
-                                <button class="btn btn-accent"><i class="bi bi-heart"></i> Like</button>
-                                <button class="btn btn-outline-light"><i class="bi bi-bookmark"></i> Watch later</button>
+                                @if($isWatchLater)
+                                    <button class="btn btn-outline-danger" wire:click="removeFromWatchLater">
+                                        <i class="bi bi-bookmark-fill"></i> Remove from watch later
+                                    </button>
+                                @else
+                                    <button class="btn btn-accent" wire:click="addToWatchLater">
+                                        <i class="bi bi-bookmark"></i> Watch later
+                                    </button>
+                                @endif
                             </div>
                         </div>
                     </div>
@@ -68,7 +108,7 @@ new class extends Component {
 
             <a href="{{ route('home') }}" class="btn btn-outline-secondary mt-3">Back</a>
 
-{{--            {{todo comments}}--}}
+            {{--            {{todo comments}}--}}
             <div class="card movie-card text-light mt-3">
                 <div class="card-body">
                     <h5 class="card-title mb-3">Leave a comment</h5>

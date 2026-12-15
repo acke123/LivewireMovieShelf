@@ -15,9 +15,6 @@
             <ul class="navbar-nav ms-auto align-items-lg-center">
                 @auth
                     <li class="nav-item">
-                        <a class="nav-link" href="#"><i class="bi bi-heart"></i> Liked</a>
-                    </li>
-                    <li class="nav-item">
                         <a class="nav-link" href="#"><i class="bi bi-bookmark"></i> Watch later</a>
                     </li>
                     <li class="nav-item">
