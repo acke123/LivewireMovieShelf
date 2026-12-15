@@ -1,15 +1,20 @@
 <?php
 
+use App\Models\Comment;
 use App\Models\WatchLater;
 use App\Services\TmdbMovieService;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Database\Eloquent\Collection;
 
 new class extends Component {
     public int $id;
     public array $movie = [];
     public bool $isWatchLater = false;
+    public string $comment = '';
+    public Collection $comments;
+    public string $previousUrl = '';
 
     public function mount(int $id, TmdbMovieService $tmdb)
     {
@@ -18,6 +23,8 @@ new class extends Component {
         $this->isWatchLater = Auth::check() && WatchLater::where('user_id', Auth::id())
                 ->where('movie_id', $id)
                 ->exists();
+        $this->comments = $this->getAllComments();
+        $this->previousUrl = url()->previous();
     }
 
     public function addToWatchLater()
@@ -35,7 +42,7 @@ new class extends Component {
 
     public function removeFromWatchLater()
     {
-        if (! Auth::check()) {
+        if (!Auth::check()) {
             return redirect()->route('login');
         }
 
@@ -44,6 +51,37 @@ new class extends Component {
             ->delete();
 
         $this->isWatchLater = false;
+    }
+
+    public function createComment()
+    {
+        if (!Auth::check()) {
+            return redirect()->route('login');
+        }
+
+        $this->validate([
+            'comment' => 'required|string|max:1000',
+        ]);
+
+        Comment::create([
+            'user_id' => Auth::id(),
+            'movie_id' => $this->id,
+            'comment' => $this->comment
+        ]);
+
+        $this->comment = '';
+        $this->comments = $this->getAllComments();
+    }
+
+    public function getAllComments()
+    {
+        return Comment::where('movie_id', $this->id)->get();
+    }
+
+    public function deleteComment($idComment)
+    {
+        Comment::where('id', $idComment)->delete();
+        $this->comments = $this->getAllComments();
     }
 };
 ?>
@@ -106,16 +144,17 @@ new class extends Component {
                 </div>
             </div>
 
-            <a href="{{ url()->previous() }}" class="btn btn-outline-secondary mt-3">Back</a>
+            <a href="{{ $previousUrl }}" class="btn btn-outline-secondary mt-3">Back</a>
 
-            {{--            {{todo comments}}--}}
             <div class="card movie-card text-light mt-3">
                 <div class="card-body">
                     <h5 class="card-title mb-3">Leave a comment</h5>
-                    <form action="" method="POST">
+                    <form wire:submit="createComment">
                         <div class="mb-3">
-                <textarea class="form-control" name="comment" rows="3" maxlength="1000"
-                          placeholder="Write a comment..." required></textarea>
+                            <textarea class="form-control" wire:model="comment" rows="3" maxlength="1000"
+                                      placeholder="Write a comment..." required></textarea>
+                            @error('comment')
+                            <div class="text-danger small mt-1">{{ $message }}</div> @enderror
                         </div>
                         <button type="submit" class="btn btn-primary">
                             <i class="bi bi-send"></i> Post comment
@@ -126,7 +165,28 @@ new class extends Component {
             <div class="card movie-card text-light mt-3">
                 <div class="card-body">
                     <h5 class="card-title mb-3">Comments</h5>
-                    <p class="text-secondary mb-0">No comments yet.</p>
+                    @if(empty($comments))
+                        <p class="text-secondary mb-0">No comments yet.</p>
+                    @else
+                        @foreach($comments as $comment)
+                            <div class="d-flex justify-content-between align-items-start mb-3" wire:key="comment-{{ $comment->id }}">
+                                <div>
+                                    <strong>{{ $comment->user->name }}</strong>
+                                    <small class="text-secondary">{{ $comment->created_at }}</small>
+                                    <p class="mb-0">{{ $comment->comment }}</p>
+                                </div>
+
+                                @if(Auth::id() == $comment->user_id)
+                                    <button class="btn btn-outline-danger btn-sm ms-3"
+                                            wire:click="deleteComment({{ $comment->id }})"
+                                            wire:confirm="Delete this comment?"
+                                            title="Delete comment">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                @endif
+                            </div>
+                        @endforeach
+                    @endif
                 </div>
             </div>
 

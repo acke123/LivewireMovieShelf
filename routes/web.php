@@ -2,8 +2,16 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Livewire\Actions\Logout;
+use Illuminate\Support\Facades\Cookie;
 
-Route::view('/', 'welcome')->name('home');
+
+Route::get('/', function () {
+   if (request()->has('reset')) {
+       Cookie::queue(Cookie::forget('query'));
+       return redirect()->route('home');
+   }
+    return view('welcome');
+})->name('home');
 
 Route::post('/logout', function (Logout $logout) {
     $logout();

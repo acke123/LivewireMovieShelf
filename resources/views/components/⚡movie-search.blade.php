@@ -2,6 +2,7 @@
 
 use App\Services\TmdbMovieService;
 use Livewire\Component;
+use Illuminate\Support\Facades\Cookie;
 
 new class extends Component
 {
@@ -10,15 +11,25 @@ new class extends Component
     public bool $searched = false;
     public ?string $error = null;
 
+    public function mount()
+    {
+        $cookieQuery = request()->cookie('query');
+        if ($cookieQuery) {
+            $this->query = $cookieQuery;
+            $tmdb = app(TmdbMovieService::class);
+            $this->results = $tmdb->getMovies($this->query);
+            $this->searched = true;
+        }
+    }
+
     public function search(TmdbMovieService $tmdb): void
     {
         $this->validate(['query' => 'required|min:2|max:100']);
-
         $this->error = null;
-
         try {
             $this->results = $tmdb->getMovies($this->query);
             $this->searched = true;
+            Cookie::queue('query', $this->query, 60);
         } catch (\Throwable $e) {
             $this->results = [];
             $this->error = 'Search failed, please try again.';

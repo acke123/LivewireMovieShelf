@@ -1,6 +1,6 @@
 <nav class="navbar navbar-expand-lg navbar-dark">
     <div class="container">
-        <a class="navbar-brand fw-bold" href="{{ route('home') }}">
+        <a class="navbar-brand fw-bold" href="{{ route('home', ['reset' => 1]) }}">
             <i class="bi bi-film me-1"></i>MovieShelf
         </a>
 
