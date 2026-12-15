@@ -12,6 +12,8 @@ Route::post('/logout', function (Logout $logout) {
 
 Route::view('/detailMovie/{id}', 'detail-movie')->name('detailMovie');
 
+Route::view('/watchLater', 'watch-later')->name('watchLater');
+
 Route::view('profile', 'profile')
     ->middleware(['auth'])
     ->name('profile');

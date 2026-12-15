@@ -106,7 +106,7 @@ new class extends Component {
                 </div>
             </div>
 
-            <a href="{{ route('home') }}" class="btn btn-outline-secondary mt-3">Back</a>
+            <a href="{{ url()->previous() }}" class="btn btn-outline-secondary mt-3">Back</a>
 
             {{--            {{todo comments}}--}}
             <div class="card movie-card text-light mt-3">
