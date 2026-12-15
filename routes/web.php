@@ -13,6 +13,8 @@ Route::get('/', function () {
     return view('welcome');
 })->name('home');
 
+Route::view('about-us', 'about-us')->name('aboutUs');
+
 Route::post('/logout', function (Logout $logout) {
     $logout();
     return redirect('/');

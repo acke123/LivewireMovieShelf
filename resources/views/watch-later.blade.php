@@ -1,7 +1,7 @@
 @extends('viewParts.layout')
 
 @section('title')
-    Homepage
+    Watch later
 @endsection
 
 @section('content')

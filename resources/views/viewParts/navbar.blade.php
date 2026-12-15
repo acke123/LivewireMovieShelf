@@ -13,6 +13,9 @@
 
         <div class="collapse navbar-collapse" id="mainNav">
             <ul class="navbar-nav ms-auto align-items-lg-center">
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ route('aboutUs') }}">About us</a>
+                </li>
                 @auth
                     <li class="nav-item">
                         <a class="nav-link" href="{{route('watchLater')}}"><i class="bi bi-bookmark"></i> Watch later</a>
